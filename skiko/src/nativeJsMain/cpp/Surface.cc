@@ -76,6 +76,7 @@ SKIKO_EXPORT KNativePointer org_jetbrains_skia_Surface__1nMakeRasterN32Premul
 
 SKIKO_EXPORT KNativePointer org_jetbrains_skia_Surface__1nMakeFromBackendRenderTarget
   (KNativePointer pContext, KNativePointer pBackendRenderTarget, KInt surfaceOrigin, KInt colorType, KNativePointer colorSpacePtr, KInteropPointer surfacePropsInts) {
+#ifdef SK_GANESH
     GrDirectContext* context = reinterpret_cast<GrDirectContext*>((pContext));
     GrBackendRenderTarget* backendRenderTarget = reinterpret_cast<GrBackendRenderTarget*>((pBackendRenderTarget));
     GrSurfaceOrigin grSurfaceOrigin = static_cast<GrSurfaceOrigin>(surfaceOrigin);
@@ -95,6 +96,9 @@ SKIKO_EXPORT KNativePointer org_jetbrains_skia_Surface__1nMakeFromBackendRenderT
         /* ReleaseContext */ nullptr
     );
     return reinterpret_cast<KNativePointer>(surface.release());
+#else // SK_GANESH
+    return nullptr;
+#endif // SK_GANESH
 }
 
 SKIKO_EXPORT KNativePointer org_jetbrains_skia_Surface__1nMakeFromMTKView
@@ -128,6 +132,7 @@ SKIKO_EXPORT KNativePointer org_jetbrains_skia_Surface__1nMakeRenderTarget
     KInteropPointer surfacePropsInts,
     KBoolean shouldCreateWithMips)
 {
+#ifdef SK_GANESH
     GrDirectContext* context = reinterpret_cast<GrDirectContext*>((contextPtr));
     SkColorSpace* colorSpace = reinterpret_cast<SkColorSpace*>((colorSpacePtr));
     SkImageInfo imageInfo = SkImageInfo::Make(width,
@@ -144,6 +149,9 @@ SKIKO_EXPORT KNativePointer org_jetbrains_skia_Surface__1nMakeRenderTarget
       surfaceProps.get(),
       shouldCreateWithMips);
     return reinterpret_cast<KNativePointer>(instance.release());
+#else // SK_GANESH
+    return nullptr;
+#endif // SK_GANESH
 }
 
 SKIKO_EXPORT KNativePointer org_jetbrains_skia_Surface__1nMakeNull

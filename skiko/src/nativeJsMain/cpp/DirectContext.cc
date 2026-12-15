@@ -14,13 +14,21 @@
 
 SKIKO_EXPORT KNativePointer org_jetbrains_skia_DirectContext__1nMakeGL
   () {
+#ifdef SK_GANESH
     return static_cast<KNativePointer>(GrDirectContexts::MakeGL().release());
+#else // SK_GANESH
+    return nullptr;
+#endif // SK_GANESH
 }
 
 SKIKO_EXPORT KNativePointer org_jetbrains_skia_DirectContext__1nMakeGLWithInterface
   (KNativePointer ptr) {
+#ifdef SK_GANESH
     sk_sp<GrGLInterface> iface = sk_ref_sp(reinterpret_cast<GrGLInterface*>(ptr));
     return static_cast<KNativePointer>(GrDirectContexts::MakeGL(iface).release());
+#else // SK_GANESH
+    return nullptr;
+#endif // SK_GANESH
 }
 
 SKIKO_EXPORT KNativePointer org_jetbrains_skia_DirectContext__1nMakeMetal
@@ -57,15 +65,19 @@ SKIKO_EXPORT KNativePointer org_jetbrains_skia_DirectContext__1nMakeDirect3D
 
 SKIKO_EXPORT void org_jetbrains_skia_DirectContext__1nFlushDefault
   (KNativePointer ptr) {
+#ifdef SK_GANESH
     GrDirectContext* context = reinterpret_cast<GrDirectContext*>((ptr));
     context->flush(GrFlushInfo());
+#endif // SK_GANESH
 }
 
 SKIKO_EXPORT void org_jetbrains_skia_DirectContext__1nFlush
   (KNativePointer ptr, KNativePointer skSurfacePtr) {
+#ifdef SK_GANESH
     GrDirectContext* context = reinterpret_cast<GrDirectContext*>(ptr);
     SkSurface* skSurface = reinterpret_cast<SkSurface*>(skSurfacePtr);
     context->flush(skSurface);
+#endif // SK_GANESH
 }
 
 GrSyncCpu grSyncCpuFromBool(bool syncCpu) {
@@ -75,26 +87,34 @@ GrSyncCpu grSyncCpuFromBool(bool syncCpu) {
 
 SKIKO_EXPORT void org_jetbrains_skia_DirectContext__1nFlushAndSubmit
   (KNativePointer ptr, KNativePointer skSurfacePtr, KBoolean syncCpu) {
+#ifdef SK_GANESH
     GrDirectContext* context = reinterpret_cast<GrDirectContext*>(ptr);
     SkSurface* skSurface = reinterpret_cast<SkSurface*>(skSurfacePtr);
     context->flushAndSubmit(skSurface, grSyncCpuFromBool(syncCpu));
+#endif // SK_GANESH
 }
 
 SKIKO_EXPORT void org_jetbrains_skia_DirectContext__1nSubmit
   (KNativePointer ptr, KBoolean syncCpu) {
+#ifdef SK_GANESH
     GrDirectContext* context = reinterpret_cast<GrDirectContext*>((ptr));
     context->submit(grSyncCpuFromBool(syncCpu));
+#endif // SK_GANESH
 }
 
 SKIKO_EXPORT void org_jetbrains_skia_DirectContext__1nReset
   (KNativePointer ptr, KInt flags) {
+#ifdef SK_GANESH
     GrDirectContext* context = reinterpret_cast<GrDirectContext*>((ptr));
     context->resetContext((uint32_t) flags);
+#endif // SK_GANESH
 }
 
 SKIKO_EXPORT void org_jetbrains_skia_DirectContext__1nAbandon
   (KNativePointer ptr, KInt flags) {
+#ifdef SK_GANESH
     GrDirectContext* context = reinterpret_cast<GrDirectContext*>((ptr));
     context->abandonContext();
+#endif // SK_GANESH
 }
 

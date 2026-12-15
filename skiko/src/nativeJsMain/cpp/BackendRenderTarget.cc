@@ -10,7 +10,9 @@
 #endif
 
 static void deleteBackendRenderTarget(GrBackendRenderTarget* rt) {
+#ifdef SK_GANESH
     delete rt;
+#endif // SK_GANESH
 }
 SKIKO_EXPORT KNativePointer org_jetbrains_skia_BackendRenderTarget__1nGetFinalizer() {
     return reinterpret_cast<KNativePointer>(&deleteBackendRenderTarget);
@@ -18,10 +20,14 @@ SKIKO_EXPORT KNativePointer org_jetbrains_skia_BackendRenderTarget__1nGetFinaliz
 
 SKIKO_EXPORT KNativePointer org_jetbrains_skia_BackendRenderTarget__1nMakeGL
   (KInt width, KInt height, KInt sampleCnt, KInt stencilBits, KInt fbId, KInt fbFormat) {
+#ifdef SK_GANESH
     GrGLFramebufferInfo glInfo = { static_cast<unsigned int>(fbId), static_cast<unsigned int>(fbFormat) };
     GrBackendRenderTarget obj = GrBackendRenderTargets::MakeGL(width, height, sampleCnt, stencilBits, glInfo);
     GrBackendRenderTarget* instance = new GrBackendRenderTarget(obj);
     return instance;
+#else // SK_GANESH
+    return nullptr;
+#endif // SK_GANESH
 }
 
 SKIKO_EXPORT KNativePointer BackendRenderTarget_nMakeMetal

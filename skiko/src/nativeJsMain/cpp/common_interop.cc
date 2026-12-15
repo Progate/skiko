@@ -338,7 +338,52 @@ namespace skija {
 
 // Callback support
 
-#ifdef __EMSCRIPTEN__
+#if defined(SKIKO_BROWSEROS)
+
+// BrowserOS: 呼び戻しは libskiko.so の import にする。Kotlin（wasmWasi）の側が同じ名前の
+// 関数を出し、読み込む側（動的リンカー）が結ぶ。引数は Kotlin が _registerCallback で
+// 渡した番号（InteropScope の callbacks の id）。emscripten 版の EM_ASM（JS の
+// _callCallback(id).value）に当たる
+extern "C" {
+void skiko_disposeCallback(KInteropPointer cb);
+void skiko_callVoidCallback(KInteropPointer cb);
+KBoolean skiko_callBooleanCallback(KInteropPointer cb);
+KInt skiko_callIntCallback(KInteropPointer cb);
+KNativePointer skiko_callNativePointerCallback(KInteropPointer cb);
+KInteropPointer skiko_callInteropPointerCallback(KInteropPointer cb);
+}
+
+void disposeCallback(KInteropPointer cb) { skiko_disposeCallback(cb); }
+void callVoidCallback(KInteropPointer cb) { skiko_callVoidCallback(cb); }
+KBoolean callBooleanCallback(KInteropPointer cb) { return skiko_callBooleanCallback(cb); }
+KInt callIntCallback(KInteropPointer cb) { return skiko_callIntCallback(cb); }
+KNativePointer callNativePointerCallback(KInteropPointer cb) { return skiko_callNativePointerCallback(cb); }
+KInteropPointer callInteropPointerCallback(KInteropPointer cb) { return skiko_callInteropPointerCallback(cb); }
+
+// Kotlin（wasmWasi）は自分の線形メモリーしか直に触れないので、.so のメモリーへの
+// 読み書きと確保はここを通す（emscripten 版は skiko.mjs の _malloc・_free と HEAP*）
+SKIKO_EXPORT KNativePointer skiko_malloc(KInt size) { return malloc(static_cast<size_t>(size)); }
+SKIKO_EXPORT void skiko_free(KNativePointer ptr) { free(ptr); }
+
+SKIKO_EXPORT KByte skia_memGetByte(KByte* address) { return *address; }
+SKIKO_EXPORT void skia_memSetByte(KByte* address, KByte value) { address[0] = value; }
+
+SKIKO_EXPORT KChar skia_memGetChar(KChar* address) { return *address; }
+SKIKO_EXPORT void skia_memSetChar(KChar* address, KChar value) { address[0] = value; }
+
+SKIKO_EXPORT KShort skia_memGetShort(KShort* address) { return *address; }
+SKIKO_EXPORT void skia_memSetShort(KShort* address, KShort value) { address[0] = value; }
+
+SKIKO_EXPORT KInt skia_memGetInt(KInt* address) { return *address; }
+SKIKO_EXPORT void skia_memSetInt(KInt* address, KInt value) { address[0] = value; }
+
+SKIKO_EXPORT KFloat skia_memGetFloat(KFloat* address) { return *address; }
+SKIKO_EXPORT void skia_memSetFloat(KFloat* address, KFloat value) { address[0] = value; }
+
+SKIKO_EXPORT KDouble skia_memGetDouble(KDouble* address) { return *address; }
+SKIKO_EXPORT void skia_memSetDouble(KDouble* address, KDouble value) { address[0] = value; }
+
+#elif defined(__EMSCRIPTEN__)
 
 void disposeCallback(KInteropPointer cb) {
     EM_ASM({ _releaseCallback($0) }, cb);

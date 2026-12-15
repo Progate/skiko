@@ -129,9 +129,14 @@ KNativePointer ptrToInterop(T* ptr) {
 [[ noreturn ]] void TODO(const char*);
 void SKIKO_ASSERT(bool, const char*);
 
-#ifdef SKIKO_WASM
+#if defined(SKIKO_WASM) && defined(__EMSCRIPTEN__)
 #include <emscripten.h>
 #define SKIKO_EXPORT EMSCRIPTEN_KEEPALIVE extern "C"
+#elif defined(SKIKO_BROWSEROS)
+// BrowserOS（wasm32-unknown-linux-musl）の libskiko.so。Kotlin（wasmWasi）が
+// @WasmImport("skiko", ...) で呼ぶ。リンク時に --export で名前を出す
+#include <stdlib.h> // malloc・free（emscripten.h が暗に読んでいたもの）
+#define SKIKO_EXPORT extern "C" __attribute__((visibility("default"), used))
 #else
 #define SKIKO_EXPORT extern "C"
 #endif

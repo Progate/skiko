@@ -159,6 +159,7 @@ SKIKO_EXPORT KBoolean org_jetbrains_skia_Image__1nScalePixels
 
 SKIKO_EXPORT KNativePointer org_jetbrains_skia_Image__1nAdoptTextureFrom
   (KNativePointer contextPtr, KNativePointer backendTexturePtr, KInt surfaceOrigin, KInt colorType) {
+#ifdef SK_GANESH
     GrDirectContext* context = reinterpret_cast<GrDirectContext*>(contextPtr);
     GrBackendTexture* backendTexture = reinterpret_cast<GrBackendTexture*>(backendTexturePtr);
 
@@ -170,4 +171,7 @@ SKIKO_EXPORT KNativePointer org_jetbrains_skia_Image__1nAdoptTextureFrom
     );
 
     return reinterpret_cast<KNativePointer>(image.release());
+#else // SK_GANESH
+    return nullptr;
+#endif // SK_GANESH
 }

@@ -7,7 +7,9 @@
 #include "gpu/ganesh/GrBackendSurface.h"
 
 static void deleteBackendTexture(GrBackendTexture* rt) {
+#ifdef SK_GANESH
     delete rt;
+#endif // SK_GANESH
 }
 SKIKO_EXPORT KNativePointer org_jetbrains_skia_BackendTexture__1nGetFinalizer() {
     return reinterpret_cast<KNativePointer>(&deleteBackendTexture);
@@ -15,6 +17,7 @@ SKIKO_EXPORT KNativePointer org_jetbrains_skia_BackendTexture__1nGetFinalizer() 
 
 SKIKO_EXPORT KNativePointer org_jetbrains_skia_BackendTexture__1nMakeGL
   (KInt width, KInt height, KBoolean isMipmapped, KInt textureId, KInt target, KInt format) {
+#ifdef SK_GANESH
     GrGLTextureInfo textureInfo;
     textureInfo.fID = static_cast<GrGLuint>(textureId);
     textureInfo.fTarget = static_cast<GrGLenum>(target);
@@ -29,10 +32,15 @@ SKIKO_EXPORT KNativePointer org_jetbrains_skia_BackendTexture__1nMakeGL
 
     GrBackendTexture* instance = new GrBackendTexture(obj);
     return instance;
+#else // SK_GANESH
+    return nullptr;
+#endif // SK_GANESH
 }
 
 SKIKO_EXPORT void org_jetbrains_skia_BackendTexture__1nGLTextureParametersModified
   (KNativePointer backendTexturePtr) {
+#ifdef SK_GANESH
     GrBackendTexture* backendTexture = reinterpret_cast<GrBackendTexture*>(backendTexturePtr);
     GrBackendTextures::GLTextureParametersModified(backendTexture);
+#endif // SK_GANESH
 }

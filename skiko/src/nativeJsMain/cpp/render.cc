@@ -11,14 +11,22 @@
 
 SKIKO_EXPORT KNativePointer org_jetbrains_skiko_RenderTargetsKt_makeGLRenderTargetNative
     (KInt width, KInt height, KInt sampleCnt, KInt stencilBits, KInt fbId, KInt fbFormat) {
+#ifdef SK_GANESH
     GrGLFramebufferInfo glInfo = { static_cast<unsigned int>(fbId), static_cast<unsigned int>(fbFormat) };
     GrBackendRenderTarget obj = GrBackendRenderTargets::MakeGL(width, height, sampleCnt, stencilBits, glInfo);
     GrBackendRenderTarget* target = new GrBackendRenderTarget(obj);
     return reinterpret_cast<KNativePointer>(target);
+#else // SK_GANESH
+    return nullptr;
+#endif // SK_GANESH
 }
 
 SKIKO_EXPORT KNativePointer org_jetbrains_skiko_RenderTargetsKt_makeGLContextNative() {
+#ifdef SK_GANESH
     return reinterpret_cast<KNativePointer>(GrDirectContexts::MakeGL().release());
+#else // SK_GANESH
+    return nullptr;
+#endif // SK_GANESH
 }
 
 SKIKO_EXPORT KNativePointer org_jetbrains_skiko_RenderTargetsKt_makeMetalRenderTargetNative
